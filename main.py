@@ -36,10 +36,11 @@ with vt.Client(api_key) as client:
     except vt.APIError as e:
         print("Manual virus check")
         with open(file_path_check, "rb") as f:
-            stats = client.scan_file(f, wait_for_completion=True)
+            analysis = client.scan_file(f, wait_for_completion=True)
+            stats = analysis.stats
             print('RESULT:')
-            print(f'Harmless: {stats.harmless}')
-            print(f'Malicious: {stats.malicious}')
-            print(f'Suspicious: {stats.suspicious}')
+            print(f'Harmless: {stats['harmless']}')
+            print(f'Malicious: {stats['malicious']}')
+            print(f'Suspicious: {stats['suspicious']}')
 
 input('Type enter to exit')
