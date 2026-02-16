@@ -8,6 +8,11 @@ from dotenv import load_dotenv
 load_dotenv(Path(__file__).resolve().parent / ".env")
 api_key = os.getenv("VT_API_KEY")
 
+
+if not api_key:
+    print("Error: VT_API_KEY not found...")
+    sys.exit()
+
 if len(sys.argv) < 2:
     print("Error, no argument(file)")
     input("Натисніть Enter, щоб вийти...")
@@ -29,18 +34,19 @@ with vt.Client(api_key) as client:
     try:
         file = client.get_object(f"/files/{file_hash}")
         stats = file.last_analysis_stats
+        print('Hash was found')
         print('RESULT:')
-        print(f'Harmless: {stats['harmless']}')
-        print(f'Malicious: {stats['malicious']}')
-        print(f'Suspicious: {stats['suspicious']}')
+        print(f"Harmless: {stats['harmless']}")
+        print(f"Malicious: {stats['malicious']}")
+        print(f"Suspicious: {stats['suspicious']}")
     except vt.APIError as e:
-        print("Manual virus check")
+        print(f"Scanning file: {file_path_check}")
         with open(file_path_check, "rb") as f:
             analysis = client.scan_file(f, wait_for_completion=True)
             stats = analysis.stats
             print('RESULT:')
-            print(f'Harmless: {stats['harmless']}')
-            print(f'Malicious: {stats['malicious']}')
-            print(f'Suspicious: {stats['suspicious']}')
+            print(f"Harmless: {stats['harmless']}")
+            print(f"Malicious: {stats['malicious']}")
+            print(f"Suspicious: {stats['suspicious']}")
 
 input('Type enter to exit')
